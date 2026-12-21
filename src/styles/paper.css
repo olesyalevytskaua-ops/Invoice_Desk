@@ -1,0 +1,13 @@
+/* The invoice on screen: a picture of the A4 page in lib/pdf.ts. It scales with its own width, so sizes here are shares of the page. Colours still come from tokens, always the light ones. */
+.paper{color-scheme:light;--text:var(--on-tile);--text-muted:var(--on-tile-muted);--divider:var(--grey-200);background:var(--white);color:var(--text);border-radius:var(--radius-tile);overflow:hidden;min-height:141cqw;padding:8cqw;font-size:clamp(12px,2.5cqw,15px);line-height:1.45;overflow-wrap:break-word}
+.paper::before{content:"";display:block;height:1.7cqw;border-radius:var(--radius-pill);background:var(--biz);margin:-2.5cqw 0 5cqw}
+.paper header{display:flex;justify-content:space-between;align-items:flex-end;gap:3cqw}.paper h2{font-size:clamp(28px,7.2cqw,44px);line-height:1.15}.paper header p{white-space:pre-wrap}.paper header>div:first-child p{color:var(--text-muted)}
+.due{text-align:right;flex:none}.due strong{display:block;font-weight:600;font-size:clamp(18px,4.6cqw,28px);line-height:1.25}
+.paper section,.paper dl,.paper table{margin:6cqw 0 0}.paper section p{white-space:pre-line}.paper section .muted{display:block;margin-bottom:.5cqw}
+.parties{display:grid;grid-template-columns:1fr 1.2fr .65fr;gap:2cqw}.parties b{display:block}.paper i{color:var(--text-muted)}
+.paper th{font:inherit;color:var(--text-muted);text-align:right;padding:.7cqw 0 1cqw 1.7cqw;border-bottom:var(--line-divider) solid var(--text)}
+.paper td{text-align:right;padding:1.4cqw 0 1.4cqw 1.7cqw;border-bottom:var(--line-divider) solid var(--divider);vertical-align:top;white-space:nowrap}
+.paper th:first-child,.paper td:first-child{text-align:left;padding-left:0;white-space:pre-line;width:50%}
+.paper dl{display:grid;grid-template-columns:auto auto;justify-content:end;gap:1cqw 0;font-variant-numeric:tabular-nums}.paper dt{color:var(--text-muted);padding:0 7cqw 0 1em}.paper dd{margin:0;padding-right:1em;text-align:right}
+.paper .total{font-weight:600;font-size:1.25em;color:var(--text);background:var(--highlight);padding-block:.4em}.paper dt.total{border-radius:var(--radius-pill) 0 0 var(--radius-pill)}.paper dd.total{border-radius:0 var(--radius-pill) var(--radius-pill) 0}
+@media(max-width:760px){.paper{padding:6cqw}}

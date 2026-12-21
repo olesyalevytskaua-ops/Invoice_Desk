@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addDays, daysBetween } from '../src/lib/dates'
-import { duplicate, emptyData, markSent, missing, newInvoice, nextNumber, parties, shownStatus, switchSeller, upgrade } from '../src/lib/invoice'
+import { emptyData, lastFor, markSent, missing, moveMonths, newInvoice, nextNumber, parties, repeat, shownStatus, switchSeller, upgrade } from '../src/lib/invoice'
 import { formatMoney, lineTotal, parseNumber, totals } from '../src/lib/money'
 import { buildPdf } from '../src/lib/pdf'
 import { sampleData } from '../src/lib/sample'
@@ -49,7 +49,7 @@ describe('invoices', () => {
     const later: Data = { ...d, sellers: d.sellers.map(x => ({ ...x, address: 'Moved' })), clients: [] }
     expect(parties(sent, later).seller.address).toBe(d.sellers[1].address)
     expect(parties(sent, later).client?.name).toBe('Paws & Harbour Rescue')
-    expect(duplicate(sent, d)).toMatchObject({ status: 'draft', frozen: null })
+    expect(repeat(sent, d)).toMatchObject({ status: 'draft', frozen: null })
   })
   it('lists what is missing, including a reused number', () => {
     const d = emptyData()
@@ -112,5 +112,29 @@ describe('two businesses', () => {
   it('writes a CSV that cannot run formulas', () => {
     const csv = toCsv('UA', report('UA', [paid('2026-12-21', 100000, 43.2522)]), () => '=1+1, Ltd')
     expect(csv.split('\r\n')[1]).toContain(`"'=1+1, Ltd",1000.00,USD,43.2522,43252.20,2595.13,58,745.73`)
+  })
+})
+
+describe('repeating an invoice', () => {
+  it('moves months in the text, and leaves ordinary words alone', () => {
+    expect(moveMonths('Design support, December 2026', 1)).toBe('Design support, January 2027')
+    expect(moveMonths('November and December', 2)).toBe('January and February')
+    expect(moveMonths('May include a March of ideas, May 2026', 1)).toBe('May include a March of ideas, June 2026')
+    expect(moveMonths('December 2026', 0)).toBe('December 2026')
+  })
+  it('keeps the sum, client and days to pay, and starts a clean draft', () => {
+    const d = sampleData()
+    const old = { ...d.invoices[0], issued: '2026-01-10', due: '2026-02-09' }
+    const next = repeat(old, d)
+    expect(totals(next)).toEqual(totals(old))
+    expect(next).toMatchObject({ clientId: old.clientId, sellerId: old.sellerId, status: 'draft', payment: null, frozen: null, paidOn: '' })
+    expect(next.number).not.toBe(old.number)
+    expect(daysBetween(next.issued, next.due)).toBe(30)
+    expect(next.items[0].id).not.toBe(old.items[0].id)
+  })
+  it('finds the last invoice for the same client and business', () => {
+    const d = sampleData()
+    expect(lastFor({ ...newInvoice(d, 'uk'), clientId: 'c3' }, { ...d, invoices: d.invoices.slice(0, 8) })?.number).toMatch(/^UK-\d{4}-003$/)
+    expect(lastFor({ ...newInvoice(d, 'me'), clientId: 'c3' }, d)).toBeNull()
   })
 })

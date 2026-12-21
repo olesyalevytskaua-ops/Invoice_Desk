@@ -1,31 +1,39 @@
 import { useState } from 'react'
-import { Badge, Button, Field, NumberInput, TextField } from './kit'
+import tokens from '../../design/tokens.json'
+import { Badge, Button, BusinessTag, Chip, Field, IconLink, NumberInput, Rows, Stat, TextField, Tile } from './kit'
 
-const COLORS = ['bg', 'surface', 'ink', 'soft', 'line', 'ua', 'uk', 'vanilla', 'danger', 'danger-bg']
-/** Reference page for design reviews. Reached by #design-system, not linked in the menu. */
+const colours = tokens.color.tokens
+const firstRole = colours.findIndex(c => c.name === 'page')
+const show = (v: string | { light: string; dark: string }) => (typeof v === 'string' ? v : `${v.light} / ${v.dark}`).replace(/[{}]/g, '')
+
+const Swatches = ({ list }: { list: typeof colours }) => <div className="swatches">{list.map(c => <div key={c.name}>
+  <i style={{ background: `var(--${c.name})` }} /><b>{c.name}</b><small>{show(c.value)}</small><small>{c.usage.replace('Palette. ', '')}</small></div>)}</div>
+
+/** Everything the app is built from, read from design/tokens.json. Reached by #design-system, not linked in the menu. */
 export function DesignSystem() {
   const [text, setText] = useState('Northwick Veterinary')
   const [n, setN] = useState(12.5)
+  const [chip, setChip] = useState('Draft')
   return <>
-    <section className="band bar"><h1>Design system</h1></section>
-    <section className="wrap ds">
-      <h2>Colour tokens</h2>
-      <div className="swatches">{COLORS.map(c => <div key={c}><i style={{ background: `var(--${c})` }} /><code>--{c}</code></div>)}</div>
-      <h2>Type</h2>
-      <p className="t1">Page title, Urbanist 600</p><h2>Section title, Urbanist 600</h2><p>Body, Urbanist 500, 17 px</p><p className="soft">Secondary text, Urbanist 500, soft</p>
-      <h2>Buttons</h2>
-      {(['primary', 'secondary', 'quiet'] as const).map(v => <div className="acts" key={v}><Button variant={v}>{v}</Button><Button variant={v} disabled>disabled</Button></div>)}
-      <h2>Status</h2>
-      <div className="acts"><Badge status="draft" /><Badge status="sent" /><Badge status="overdue" /><Badge status="paid" /></div>
-      <h2>Fields</h2>
-      <div className="grid three">
+    <section className="band"><h1>Design system</h1></section>
+    <div className="wrap ds">
+      <section><h2>Colour roles</h2><p className="muted">Use these in code. Two values mean light and dark.</p><Swatches list={colours.slice(firstRole)} /></section>
+      <section><h2>Palette</h2><p className="muted">Where the roles take their values. Not used directly.</p><Swatches list={colours.slice(0, firstRole)} /></section>
+      <section><h2>Text</h2>{tokens.type.groups[0].styles.map(s => <div key={s.name}>
+        <p style={{ font: `var(--text-${s.name})`, letterSpacing: `var(--track-${s.name})` }}>{s.sample}</p><small>{s.name}, {s.fontSize}/{s.lineHeight}, {s.fontWeight}. {s.usage}</small></div>)}</section>
+      <section><h2>Spacing</h2><div className="steps">{tokens.spacing.tokens.map(s => <div key={s.name}><i style={{ width: s.value, height: s.value }} /><small>{s.name}</small><small>{s.value}</small></div>)}</div></section>
+      <section><h2>Corners</h2><div className="swatches">{tokens.radius.tokens.map(r => <div key={r.name}><i style={{ borderRadius: r.value, background: 'var(--surface)' }} /><b>{r.name}</b><small>{r.value}. {r.usage}</small></div>)}</div></section>
+      <section><h2>Buttons</h2>{(['primary', 'secondary', 'quiet', 'danger'] as const).map(v => <div className="acts" key={v}><Button variant={v}>{v}</Button><Button variant={v} disabled>disabled</Button></div>)}
+        <div className="acts"><IconLink icon="arrow" label="Open" href="#design-system" /><IconLink icon="back" label="Back" href="#design-system" /></div></section>
+      <section><h2>Chips</h2><div className="chips">{['All', 'Draft', 'Sent'].map(c => <Chip key={c} on={chip === c} onClick={() => setChip(c)}>{c}</Chip>)}<Chip on={false} disabled>Disabled</Chip></div></section>
+      <section><h2>Status and business</h2><div className="acts"><Badge status="draft" /><Badge status="sent" /><Badge status="overdue" /><Badge status="paid" /></div><div className="acts"><BusinessTag country="UA" /><BusinessTag country="UK" /></div></section>
+      <section><h2>Tiles</h2><div className="swatches">
+        <Tile tone="ua"><Stat label="Ukraine" value="$3,800.00" /></Tile><Tile tone="uk"><Stat label="UK" value="£1,620.00" /></Tile>
+        <Tile tone="highlight"><Stat label="Tax" value="£615.42" /></Tile><Tile><Rows rows={[['Qty', '5'], ['Rate', '£360']]} /></Tile></div></section>
+      <section><h2>Fields</h2><div className="grid three">
         <TextField label="Text" hint="Helper text" value={text} onText={setText} />
         <Field label="Number" hint="Try 1 250,50 or letters">{id => <NumberInput id={id} value={n} onValue={setN} />}</Field>
-        <TextField label="Disabled" value="Locked" disabled onText={() => {}} />
-      </div>
-      <h2>Spacing and radius</h2>
-      <div className="spaces">{[4, 8, 12, 16, 24, 32, 48].map(s => <div key={s}><i style={{ width: s, height: s }} /><code>{s}</code></div>)}</div>
-      <p className="soft">Radius: 16 px for fields, 26 px for tiles, full for buttons and chips. Alice blue means Ukraine, honeydew means the UK, vanilla marks the one number that matters. Controls are at least 44 px high.</p>
-    </section>
+        <TextField label="Disabled" value="Locked" disabled onText={() => {}} /></div></section>
+    </div>
   </>
 }

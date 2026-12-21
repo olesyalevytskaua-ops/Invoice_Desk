@@ -5,6 +5,8 @@ const paths = {
   details: 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4.500v5M8 14.500v5',
   arrow: 'M7 17 17 7M8 7h9v9',
   back: 'M19 12H5M11 6l-6 6 6 6',
+  check: 'M5 13l4 4L19 7',
+  down: 'M6 9l6 6 6-6',
   plus: 'M12 5v14M5 12h14',
 }
 export const Icon = ({ name }: { name: keyof typeof paths }) =>

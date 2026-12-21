@@ -1,0 +1,70 @@
+/* Components. Tokens only: tests/design.test.ts fails on a raw colour, text size, corner or gap. */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--text);font:var(--text-body);-webkit-text-size-adjust:100%}
+h1,h2,h3,p{margin:0}h1{font:var(--text-title);letter-spacing:var(--track-title);text-wrap:balance}h2,legend{font:var(--text-heading)}b{font-weight:600}
+a{color:inherit;text-underline-offset:3px}button,input,select,textarea{font:inherit;color:inherit}
+button,a,summary,label{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:var(--line-focus) solid currentColor;outline-offset:2px}
+.muted,small{color:var(--text-muted)}small{font:var(--text-caption);display:block}
+.display{font:var(--text-display);letter-spacing:var(--track-display)}.title{font:var(--text-title);letter-spacing:var(--track-title)}
+
+/* Button */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--size-control);padding:var(--space-2) var(--space-5);border:var(--line-control) solid transparent;border-radius:var(--radius-pill);background:none;font-weight:600;text-align:center;cursor:pointer;transition:background-color .12s}
+.btn.primary{background:var(--action);color:var(--on-action)}.btn.primary:hover:enabled{background:var(--action-hover)}
+.btn.secondary{background:var(--surface);border-color:var(--control-border)}.btn.secondary:hover:not(:disabled){background:var(--subtle)}
+.btn.quiet,.btn.danger{padding-inline:var(--space-3)}.btn.quiet:hover:enabled,.btn.danger:hover:enabled{background:var(--subtle)}.btn.danger{color:var(--danger)}
+.btn:active:enabled{translate:0 1px}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary:focus-visible,.icon-btn:focus-visible{outline-color:var(--action)}
+/* Icon button */
+.icon-btn{display:grid;place-items:center;flex:none;width:var(--size-touch);height:var(--size-touch);border:0;border-radius:var(--radius-pill);background:var(--action);color:var(--on-action);cursor:pointer}.icon-btn:hover{background:var(--action-hover)}.icon-btn svg{width:20px;height:20px}
+
+/* Chip */
+.chips{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--size-touch);padding:var(--space-2) var(--space-4);border:var(--line-control) solid var(--control-border);border-radius:var(--radius-pill);background:none;text-decoration:none;white-space:nowrap;cursor:pointer}
+.chip span{color:var(--text-muted)}.chip:hover:not(:disabled,[aria-pressed=true],[aria-current]){background:var(--subtle)}
+.chip[aria-pressed=true],.chip[aria-current]{background:var(--action);border-color:var(--action);color:var(--on-action);font-weight:600}.chip[aria-pressed=true] span{color:inherit}.chip[aria-pressed=true]:focus-visible,.chip[aria-current]:focus-visible{outline-color:var(--action)}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+
+/* Badge: a status. Never a business colour. */
+.badge{display:inline-flex;align-items:center;gap:var(--space-1);width:max-content;padding:0 var(--space-3);border:var(--line-control) solid transparent;border-radius:var(--radius-pill);font:var(--text-caption);font-weight:600;letter-spacing:0;white-space:nowrap}
+.badge svg{width:14px;height:14px;stroke-width:3}
+.badge.draft{border:var(--line-control) dashed var(--control-border);color:var(--text-muted)}.badge.sent{border-color:var(--text)}.badge.paid{background:var(--subtle)}.badge.overdue{background:var(--danger-surface);color:var(--danger)}
+/* Business tag: which business. Never a status. */
+.tag{display:block;width:max-content;padding:0 var(--space-3);border-radius:var(--radius-pill);font:var(--text-caption)}
+
+/* Tile and its tones. Pale tones look the same in both themes, so they bring their own dark text. */
+.tile{display:grid;gap:var(--space-3);align-content:start;padding:var(--space-5);border-radius:var(--radius-tile);background:var(--surface)}
+.tone-ua,.tone-uk,.tone-highlight{--text:var(--on-tile);--text-muted:var(--on-tile-muted);--danger:var(--red-700);--surface:var(--white);--subtle:var(--grey-100);--action:var(--eerie-black);--action-hover:var(--grey-800);--on-action:var(--white);color:var(--text)}
+.tone-ua{background:var(--business-ua)}.tone-uk{background:var(--business-uk)}.tone-highlight{background:var(--highlight)}
+.tile>header{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-3)}.tile ul{margin:0;padding-left:var(--space-5)}
+/* Stat: a caption and its number */
+.stat{display:grid;gap:var(--space-1);justify-items:start}.stat dt,.stat>span{font:var(--text-label);color:var(--text-muted)}.stat strong{font-weight:600;overflow-wrap:anywhere}.stat .display,.stat .title{font-weight:600}
+/* Rows: name on the left, value on the right */
+.rows{display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:baseline;gap:var(--space-2) var(--space-4);width:100%;margin:0}.rows dt{color:var(--text-muted)}.rows dd{margin:0;text-align:right}
+
+/* Field */
+.field{display:grid;gap:var(--space-2);align-content:start}.field label{font:var(--text-label)}
+input:not([type=file]),select,textarea{width:100%;min-height:var(--size-control);padding:var(--space-2) var(--space-3);border:var(--line-control) solid var(--control-border);border-radius:var(--radius-control);background:var(--surface)}
+textarea{display:block;resize:vertical;field-sizing:content;padding-block:var(--space-3)}
+input:hover:enabled,select:hover:enabled,textarea:hover:enabled{border-color:var(--text)}
+input:disabled,select:disabled,textarea:disabled{background:var(--subtle);border-color:transparent;opacity:1;color:var(--text-muted);-webkit-text-fill-color:currentColor}
+input[aria-invalid]{border-color:var(--danger)}::placeholder{color:var(--text-muted);opacity:1}
+
+/* Fold: a section that opens */
+.fold{border-top:var(--line-divider) solid var(--divider)}.fold summary{display:flex;align-items:center;gap:var(--space-3);min-height:56px;cursor:pointer;list-style:none}.fold summary::-webkit-details-marker{display:none}
+.fold summary b{font:var(--text-heading);white-space:nowrap}.fold summary span{flex:1 1 0;color:var(--text-muted);font:var(--text-label);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fold summary svg{flex:none;width:20px;height:20px;transition:rotate .12s}.fold summary:not(:has(span)) svg{margin-left:auto}.fold[open] summary svg{rotate:180deg}
+
+/* Sheet: a dialog. From the bottom on a phone, centred on a wide screen. */
+.sheet{width:min(520px,calc(100vw - var(--space-8)));max-width:none;max-height:calc(100dvh - var(--space-8));padding:var(--space-6);border:0;border-radius:var(--radius-tile);background:var(--surface);color:var(--text)}.sheet::backdrop{background:var(--scrim)}
+
+/* Toast */
+.toast{display:flex;align-items:center;gap:var(--space-2);width:max-content;max-width:calc(100vw - var(--space-8));min-height:var(--size-control);padding:var(--space-1) var(--space-2) var(--space-1) var(--space-5);border-radius:var(--radius-control);background:var(--action);color:var(--on-action)}
+.toast button{min-height:var(--size-touch);padding-inline:var(--space-3);border:0;background:none;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* Tab bar */
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:var(--space-2) var(--space-1);background:var(--surface)}
+.tabs>*{display:grid;justify-items:center;align-content:center;gap:var(--space-1);min-height:56px;padding:0;border:0;background:none;color:var(--text-muted);font:var(--text-caption);font-weight:600;text-decoration:none;cursor:pointer}
+.tabs [aria-current]{color:var(--text)}.tabs [aria-current] svg{stroke-width:2.75}.tabs button{color:var(--text)}
+.tabs i{display:grid;place-items:center;width:52px;height:32px;margin-block:calc(var(--space-1)*-1);border-radius:var(--radius-pill);background:var(--action);color:var(--on-action)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

@@ -40,7 +40,7 @@ export function App() {
       <Button variant="primary" onClick={create} disabled={phase !== 'ready'}>New invoice</Button>
     </nav>
     {phase === 'ready' && mode === 'sample' && <div className="sample"><p>Sample data. Nothing is saved.</p>
-      <Button onClick={() => { startOwn(); location.hash = 'details' }}>Start with my own</Button></div>}
+      <Button variant="quiet" onClick={() => { startOwn(); location.hash = 'details' }}>Start with my own</Button></div>}
     <main>
       {phase === 'loading' && <p className="wrap state" role="status">Opening your invoices</p>}
       {phase === 'error' && <div className="wrap state empty"><h2>Your invoices can't be reached right now</h2><p>Nothing is lost. Check the connection and try again.</p><Button variant="primary" onClick={() => void start()}>Try again</Button></div>}

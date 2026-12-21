@@ -1,13 +1,35 @@
-import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react'
+import { Fragment, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react'
 import { parseNumber } from '../lib/money'
-import type { ShownStatus } from '../lib/types'
+import type { Country, ShownStatus } from '../lib/types'
+import { Icon } from './icons'
 
-type Variant = 'primary' | 'secondary' | 'quiet'
+type Variant = 'primary' | 'secondary' | 'quiet' | 'danger'
 export const Button = ({ variant = 'secondary', className = '', ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) =>
   <button type="button" {...p} className={`btn ${variant} ${className}`} />
 
 export const Badge = ({ status }: { status: ShownStatus }) =>
-  <span className={`badge ${status}`}>{{ draft: 'Draft', sent: 'Sent', paid: 'Paid', overdue: 'Overdue' }[status]}</span>
+  <span className={`badge ${status}`}>{{ draft: 'Draft', sent: 'Sent', paid: 'Paid', overdue: 'Overdue' }[status]}{status === 'paid' && <Icon name="check" />}</span>
+
+export type Tone = 'plain' | 'ua' | 'uk' | 'highlight'
+export const toneOf = (c: Country) => c.toLowerCase() as 'ua' | 'uk'
+/** Which business. The only things that use the two business colours are this and a tile. */
+export const BusinessTag = ({ country }: { country: Country }) => <span className={`tag tone-${toneOf(country)}`}>{country === 'UA' ? 'Ukraine' : 'UK'}</span>
+
+export const Tile = ({ tone = 'plain', className = '', ...p }: HTMLAttributes<HTMLElement> & { tone?: Tone }) =>
+  <section {...p} className={`tile ${tone === 'plain' ? '' : `tone-${tone}`} ${className}`} />
+
+export const Stat = ({ label, value, size = 'title', children }: { label: string; value: ReactNode; size?: 'display' | 'title'; children?: ReactNode }) =>
+  <div className="stat"><span>{label}</span><strong className={size}>{value}</strong>{children}</div>
+
+/** Names on the left, values on the right. Empty entries are skipped. */
+export const Rows = ({ rows, className = '' }: { rows: (false | [label: string, value: ReactNode])[]; className?: string }) =>
+  <dl className={`rows ${className}`}>{rows.map(r => r && <Fragment key={r[0]}><dt>{r[0]}</dt><dd>{r[1]}</dd></Fragment>)}</dl>
+
+export const IconLink = ({ icon, label, href }: { icon: 'arrow' | 'back'; label: string; href: string }) =>
+  <a className="icon-btn" href={href} aria-label={label}><Icon name={icon} /></a>
+
+export const Chip = ({ on, className = '', ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { on: boolean }) =>
+  <button type="button" {...p} aria-pressed={on} className={`chip ${className}`} />
 
 export function Field({ label, hint, className = '', children }: { label: string; hint?: string; className?: string; children: (id: string) => ReactNode }) {
   const id = useId()
@@ -43,7 +65,7 @@ export function NumberInput({ value, onValue, max = 1e9, decimals = 2, ...p }: O
 export function Fold({ title, value, disabled, children }: { title: string; value: string; disabled?: boolean; children: ReactNode }) {
   const [open, setOpen] = useState(() => matchMedia('(min-width: 1001px)').matches)
   return <details className="fold" open={open} onToggle={e => setOpen(e.currentTarget.open)}>
-    <summary><b>{title}</b>{!open && <span>{value}</span>}</summary>
+    <summary><b>{title}</b>{!open && <span>{value}</span>}<Icon name="down" /></summary>
     <fieldset disabled={disabled} aria-label={title}>{children}</fieldset>
   </details>
 }

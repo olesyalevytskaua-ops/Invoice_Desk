@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" width="960" height="220" role="img" aria-label="The five main colours and what each one means" font-family="Urbanist, system-ui, sans-serif">
+<rect width="960" height="220" rx="24" fill="#ffffff"/>
+<g transform="translate(20 20)"><rect width="176" height="180" rx="24" fill="#d8dfe9"/><g fill="#212121"><text x="16" y="116" font-size="15" font-weight="600">Ukraine</text><text x="16" y="140" font-size="14">alice-blue</text><text x="16" y="160" font-size="14">#d8dfe9</text></g></g>
+<g transform="translate(206 20)"><rect width="176" height="180" rx="24" fill="#cfdeca"/><g fill="#212121"><text x="16" y="116" font-size="15" font-weight="600">UK</text><text x="16" y="140" font-size="14">honeydew</text><text x="16" y="160" font-size="14">#cfdeca</text></g></g>
+<g transform="translate(392 20)"><rect width="176" height="180" rx="24" fill="#eff0a3"/><g fill="#212121"><text x="16" y="116" font-size="15" font-weight="600">The key number</text><text x="16" y="140" font-size="14">vanilla</text><text x="16" y="160" font-size="14">#eff0a3</text></g></g>
+<g transform="translate(578 20)"><rect width="176" height="180" rx="24" fill="#212121"/><g fill="#ffffff"><text x="16" y="116" font-size="15" font-weight="600">What you can press</text><text x="16" y="140" font-size="14">eerie-black</text><text x="16" y="160" font-size="14">#212121</text></g></g>
+<g transform="translate(764 20)"><rect width="176" height="180" rx="24" fill="#f6f5fa"/><g fill="#212121"><text x="16" y="116" font-size="15" font-weight="600">Page</text><text x="16" y="140" font-size="14">ghost-white</text><text x="16" y="160" font-size="14">#f6f5fa</text></g></g>
+</svg>

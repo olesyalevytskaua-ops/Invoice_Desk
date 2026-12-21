@@ -1,4 +1,4 @@
-import { addDays, formatDate, today } from './dates'
+import { addDays, daysBetween, formatDate, today } from './dates'
 import { formatMoney, totals } from './money'
 import { FOP_TAXES } from './tax'
 import type { Client, Data, Invoice, Item, Seller, ShownStatus } from './types'
@@ -43,11 +43,33 @@ export function newInvoice(data: Data, sellerId?: Seller['id']): Invoice {
   }
 }
 
-export function duplicate(inv: Invoice, data: Data): Invoice {
-  const fresh = newInvoice(data, inv.sellerId)
-  return { ...inv, id: fresh.id, number: fresh.number, status: 'draft', issued: fresh.issued, due: fresh.due,
-    paidOn: '', payment: null, frozen: null, items: inv.items.map(i => ({ ...i, id: newId() })) }
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+/** "Design support, December 2026" one month on is "Design support, January 2027". "May" and "March" count only next to a year, as they are also ordinary words. */
+export function moveMonths(text: string, by: number) {
+  if (by <= 0) return text
+  return text.replace(new RegExp(`\\b(${MONTHS.join('|')})\\b(\\s+(\\d{4})\\b)?`, 'g'), (all, name: string, tail?: string, year?: string) => {
+    if (!year && (name === 'May' || name === 'March')) return all
+    const at = MONTHS.indexOf(name) + by
+    return MONTHS[at % 12] + (year ? tail!.replace(year, String(Number(year) + Math.floor(at / 12))) : '')
+  })
 }
+
+/** The same invoice again: same business, client, work, sum and days to pay. New number, dated today, months in the text moved on. */
+export function repeat(inv: Invoice, data: Data): Invoice {
+  const fresh = newInvoice(data, inv.sellerId)
+  const index = (d: string) => Number(d.slice(0, 4)) * 12 + Number(d.slice(5, 7))
+  const by = inv.issued ? index(fresh.issued) - index(inv.issued) : 0
+  return { ...inv, id: fresh.id, number: fresh.number, status: 'draft', issued: fresh.issued,
+    due: inv.issued && inv.due >= inv.issued ? addDays(fresh.issued, daysBetween(inv.issued, inv.due)) : fresh.due,
+    paidOn: '', payment: null, frozen: null, notes: moveMonths(inv.notes, by),
+    items: inv.items.map(i => ({ ...i, id: newId(), description: moveMonths(i.description, by) })) }
+}
+
+/** The latest other invoice for the same client and business, to start a new one from. */
+export const lastFor = (inv: Invoice, data: Data) =>
+  data.invoices.filter(i => i.id !== inv.id && i.clientId === inv.clientId && i.sellerId === inv.sellerId && totals(i).total > 0)
+    .reduce<Invoice | null>((a, i) => (!a || i.issued >= a.issued ? i : a), null)
 
 /** Moves a draft to the other business: new number, and its terms and currency. */
 export function switchSeller(inv: Invoice, id: Seller['id'], data: Data): Invoice {

@@ -6,12 +6,89 @@ I get paid in dollars through my Ukrainian business and invoice in pounds from a
 
 The app opens with made-up clients and invoices, so you can look around straight away. Choose **Start with my own** to use it for real.
 
+## Contents
+
+1. [Design system](#design-system)
+2. [How a change is made](#how-a-change-is-made)
+3. [Project structure](#project-structure)
+4. [What it does](#what-it-does)
+5. [Design decisions](#design-decisions)
+6. [Technical decisions](#technical-decisions)
+7. [How tax is counted](#how-tax-is-counted)
+8. [Run locally](#run-locally)
+
+![Three phone screens: the dashboard, a new invoice and a payment](docs/screens.png)
+
+## Design system
+
+Every screen is built from one design system. The full rules are in **[DESIGN.md](DESIGN.md)**, and the live version is in the app at `#design-system`.
+
+![The five main colours and what each one means](docs/palette.svg)
+
+- **One source.** All values live in [`design/tokens.json`](design/tokens.json). A script turns them into CSS, PDF colours and the tables in the docs.
+- **A colour means one thing.** Palette colours are never used directly. Code uses roles, such as `business-ua` or `highlight`.
+- **Tests guard it.** They fail on a raw colour, text size, corner or gap, and on text that is hard to read in either theme.
+
+### Text styles
+
+<!-- type:start -->
+| Style | Size / line | Weight | Where |
+| --- | --- | --- | --- |
+| `display` | 36px / 40px | 600 | The main sum on a tile. One per tile. |
+| `title` | 28px / 32px | 600 | Screen title, and the smaller sums beside a display sum. |
+| `heading` | 20px / 28px | 600 | Section and tile titles. |
+| `body` | 17px / 24px | 500 | Everything people read or type. |
+| `label` | 15px / 20px | 500 | Field labels and captions of numbers. |
+| `caption` | 14px / 20px | 500 | Hints, badges, table heads, tabs. The smallest size there is. |
+<!-- type:end -->
+
+### Components
+
+Button · Icon button · Chip · Badge · Business tag · Tile · Stat · Rows · Field · Fold · Sheet · Toast · Tab bar
+
+## How a change is made
+
+```
+token  →  component  →  screen  →  test
+```
+
+1. **Token:** a value gets a name and a note on where it is used.
+2. **Component:** the token is used in a component, with all its states.
+3. **Screen:** the screen is put together from components, on a phone first.
+4. **Test:** colours, readability, money, tax and dates are checked before anything goes live.
+
+## Project structure
+
+```
+design/tokens.json       every colour, text style, gap and corner
+DESIGN.md                the rules: when to use what
+scripts/tokens.mjs       turns the tokens into CSS, PDF colours and docs
+src/
+  styles/
+    tokens.css           generated from the tokens
+    components.css       how components look
+    app.css              how screens are laid out
+    paper.css            the invoice preview
+  ui/
+    kit.tsx              the components
+    DesignSystem.tsx     the live reference page
+    Invoice*.tsx, …      the screens
+  lib/
+    money.ts, tax.ts     sums, exchange rates and tax
+    invoice.ts           numbering, status, repeating
+    pdf.ts               the A4 invoice
+    storage.ts           saving
+  store.ts               app state and actions
+tests/                   design system rules, money, tax, invoices
+```
+
 ## What it does
 
 - **Write an invoice next to a live A4 preview.** Pick a business and a client, add the work and the amount. The number and due date fill themselves in.
 - **Download a print-ready PDF.** Invoices are in English. Ukrainian text and the ₴ sign work too.
 - **Record a payment at that day's exchange rate.** See the income, the tax and the value in pounds before you save.
 - **See each business on its own.** Received, tax, invoiced and unpaid, counted from the start of that country's tax year. Export the summary as CSV for an accountant.
+- **Repeat an invoice.** For the same work every month: same client, sum and terms, with a new number, new dates and the month in the text moved on.
 - **Follow the status.** Draft, Sent, Overdue or Paid. Overdue is worked out from the due date.
 - **Pick repeat clients from a list.**
 
@@ -54,7 +131,7 @@ npm ci
 npm run dev
 ```
 
-Run the tests, then make a production build:
+After changing `design/tokens.json`, run `npm run tokens`. Run the tests, then make a production build:
 
 ```sh
 npm test

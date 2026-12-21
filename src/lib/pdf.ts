@@ -5,19 +5,19 @@ import regular from '../fonts/Urbanist-Medium.ttf?inline'
 import semibold from '../fonts/Urbanist-SemiBold.ttf?inline'
 import { formatDate } from './dates'
 import { parties, sellerOf } from './invoice'
-import { INK, LOOK, SOFT, VANILLA } from './looks'
+import { PRINT } from './tokens'
 import { formatMoney, lineTotal, totals } from './money'
 import type { Data, Invoice } from './types'
 
 const W = 595.28, H = 841.89, M = 48, R = W - M, BOTTOM = H - 64
-const RULE = '#dcdde1'
+const INK = PRINT['on-tile'], SOFT = PRINT['on-tile-muted'], RULE = PRINT.divider
 /** Urbanist has no Cyrillic and no hryvnia sign. Any text that needs them is set in Manrope. */
 const font = (s: string | string[]) => (/^[\u0009-\u017f\u2010-\u2026\u20ac\u2212]*$/.test([s].flat().join('')) ? 'Urbanist' : 'Manrope')
 
 /** Real text in the PDF (selectable, searchable), with the fonts embedded for Ukrainian and £ € ₴. */
 export function buildPdf(inv: Invoice, data: Data): Blob {
   const { seller, client } = parties(inv, data)
-  const look = LOOK[sellerOf(inv, data).country]
+  const look = PRINT[sellerOf(inv, data).country === 'UA' ? 'business-ua' : 'business-uk']
   const doc = new jsPDF({ unit: 'pt', format: 'a4', compress: true })
   const files = { Urbanist: [regular, semibold], Manrope: [other, otherBold] }
   const added = new Set<string>()
@@ -44,7 +44,7 @@ export function buildPdf(inv: Invoice, data: Data): Blob {
     useFont(s, bold).setFontSize(size)
     return s ? doc.splitTextToSize(s, width) : []
   }
-  const rule = (y: number, color = RULE) => { doc.setDrawColor(color).setLineWidth(0.75); doc.line(M, y, R, y) }
+  const rule = (y: number, color: string = RULE) => { doc.setDrawColor(color).setLineWidth(0.75); doc.line(M, y, R, y) }
   const LINE = 15.5
   const money = (n: number) => formatMoney(n, inv.currency)
 
@@ -105,7 +105,7 @@ export function buildPdf(inv: Invoice, data: Data): Blob {
   y += 4
   for (const [a, b] of rows) { text(a, X.qty - 20, y, { color: SOFT }); text(b, R, y, { right: true }); y += 18 }
   y += 2
-  doc.setFillColor(VANILLA).roundedRect(X.qty - 36, y - 6, R - X.qty + 36, 36, 18, 18, 'F')
+  doc.setFillColor(PRINT.highlight).roundedRect(X.qty - 36, y - 6, R - X.qty + 36, 36, 18, 18, 'F')
   text('Total', X.qty - 20, y + 17, { bold: true, size: 13 })
   text(money(t.total), R - 16, y + 17, { bold: true, size: 15, right: true })
   y += 66

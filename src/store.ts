@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { emptyData, upgrade } from './lib/invoice'
+import { emptyData, repeat, upgrade } from './lib/invoice'
 import { sampleData } from './lib/sample'
 import { openStorage, type Kind, type Storage } from './lib/storage'
 import type { Client, Data, Invoice, Seller } from './lib/types'
@@ -83,6 +83,16 @@ const upsert = <T extends { id: string }>(list: T[], x: T) => list.some(i => i.i
 
 export function putClient(c: Client) { set({ data: { ...state.data, clients: upsert(state.data.clients, c) } }); queue('clients', c.id, c) }
 export function putInvoice(i: Invoice) { set({ data: { ...state.data, invoices: upsert(state.data.invoices, i) } }); queue('invoices', i.id, i) }
+
+/** Makes the same invoice again as a new draft and opens it. */
+export function repeatInvoice(inv: Invoice) {
+  // The client may have been deleted since: the sent invoice still knows them.
+  if (inv.frozen && !state.data.clients.some(c => c.id === inv.clientId)) putClient(inv.frozen.client)
+  const next = repeat(inv, state.data)
+  putInvoice(next)
+  location.hash = `invoice-${next.id}`
+  toast(`${next.number} is a copy of ${inv.number}`, () => { location.hash = `invoice-${inv.id}`; removeInvoice(next); closeToast() })
+}
 
 let toastTimer = 0
 export function toast(text: string, undo?: () => void) {

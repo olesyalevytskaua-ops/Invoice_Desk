@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { daysBetween, formatDate, today } from '../lib/dates'
-import { duplicate, parties, sellerOf, shownStatus } from '../lib/invoice'
+import { parties, sellerOf, shownStatus } from '../lib/invoice'
 import { formatMoney, totals } from '../lib/money'
 import { COUNTRY, needsRate, yearOf, yearReport } from '../lib/tax'
 import { CURRENCIES, type Invoice, type Seller, type ShownStatus } from '../lib/types'
-import { putInvoice, useStore } from '../store'
-import { Icon } from './icons'
-import { Badge, Button } from './kit'
+import { repeatInvoice, useStore } from '../store'
+import { Badge, Button, BusinessTag, Chip, IconLink, Rows, Stat, Tile, toneOf } from './kit'
 import { PaymentDialog } from './PaymentDialog'
 
 const FILTERS = ['all', 'draft', 'sent', 'overdue', 'paid'] as const
@@ -22,7 +21,7 @@ export function InvoiceList({ onNew }: { onNew: () => void }) {
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: 'issued', dir: -1 })
   const day = today()
 
-  const every = data.invoices.map(inv => ({ inv, seller: COUNTRY[sellerOf(inv, data).country].label, status: shownStatus(inv, day), client: parties(inv, data).client?.name ?? '', total: totals(inv).total }))
+  const every = data.invoices.map(inv => ({ inv, country: sellerOf(inv, data).country, status: shownStatus(inv, day), client: parties(inv, data).client?.name ?? '', total: totals(inv).total }))
   const rows = every.filter(r => from === 'all' || r.inv.sellerId === from)
   // Different currencies are never added together.
   const sum = (test: (r: (typeof every)[number]) => boolean) =>
@@ -61,20 +60,21 @@ export function InvoiceList({ onNew }: { onNew: () => void }) {
 
   return <>
     {paying && <PaymentDialog inv={paying} onClose={() => setPaying(null)} />}
-    <section className="band boards">
+    <section className="band">
       <h1>Invoices</h1>
-      <div className="two">{boards.map(b => <section key={b.s.id} className={b.s.country} aria-labelledby={`b-${b.s.id}`}>
-        <header><div><h2 id={`b-${b.s.id}`}>{b.label}</h2><span>since {formatDate(b.year.start)}</span></div>
-          <a className="round" href={`#summary-${b.s.id}`} aria-label={`${b.label} summary`}><Icon name="arrow" /></a></header>
-        <strong>{formatMoney(b.r.received, b.base)}</strong>
-        <p>Received{b.s.country === 'UA' && b.r.received > 0 && `, ${formatMoney(b.r.gbp, 'GBP')}${b.r.gbpMissing ? ' and some rates missing' : ''}`}</p>
-        <dl>
-          <div className="key"><dt>{b.s.country === 'UK' ? 'Tax, estimate' : 'Tax'}</dt><dd>{formatMoney(b.r.tax, b.base)}</dd></div>
-          <div><dt>Invoiced</dt><dd>{b.invoiced.length ? b.invoiced.map(x => <span key={x}>{x}</span>) : 'None'}</dd></div>
-          <div><dt>Unpaid</dt><dd>{b.waiting.length ? b.waiting.map(x => <span key={x}>{x}</span>) : 'None'}{b.late.length > 0 && <em>{b.late.join(', ') === b.waiting.join(', ') ? 'Overdue' : `${b.late.join(', ')} overdue`}</em>}</dd></div>
-        </dl>
-        {b.noRate > 0 && <p className="fix"><a href={`#summary-${b.s.id}`}>{b.noRate === 1 ? '1 paid invoice needs' : `${b.noRate} paid invoices need`} an exchange rate</a></p>}
-      </section>)}</div>
+      <div className="boards">{boards.map(b => <div className="board" key={b.s.id}>
+        <Tile tone={toneOf(b.s.country)} aria-labelledby={`b-${b.s.id}`}>
+          <header><div><h2 id={`b-${b.s.id}`}>{b.label}</h2><p className="muted">since {formatDate(b.year.start)}</p></div>
+            <IconLink icon="arrow" href={`#summary-${b.s.id}`} label={`${b.label} summary`} /></header>
+          <Stat label="Received" size="display" value={formatMoney(b.r.received, b.base)}>
+            {b.s.country === 'UA' && b.r.received > 0 && <span>{formatMoney(b.r.gbp, 'GBP')}{b.r.gbpMissing && ', some rates missing'}</span>}</Stat>
+          <Rows rows={[['Invoiced', b.invoiced.join(' + ') || 'None']]} />
+          {b.noRate > 0 && <a href={`#summary-${b.s.id}`}>{b.noRate === 1 ? '1 paid invoice needs' : `${b.noRate} paid invoices need`} an exchange rate</a>}
+        </Tile>
+        <Tile tone="highlight"><Stat label={b.s.country === 'UK' ? 'Tax, estimate' : 'Tax'} value={formatMoney(b.r.tax, b.base)} /></Tile>
+        <Tile><Stat label="Unpaid" value={b.waiting.length ? b.waiting.join(' + ') : 'None'}>
+          {b.late.length > 0 && <small className="late">{b.late.join() === b.waiting.join() ? 'Overdue' : `${b.late.join(' + ')} overdue`}</small>}</Stat></Tile>
+      </div>)}</div>
     </section>
     <section className="wrap">
       {!data.invoices.length
@@ -82,25 +82,25 @@ export function InvoiceList({ onNew }: { onNew: () => void }) {
         : <>
           <div className="tools">
             <div className="chips" role="group" aria-label="Filter by status">{FILTERS.map(f =>
-              <button type="button" key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>{LABEL[f]} <span>{f === 'all' ? rows.length : rows.filter(r => r.status === f).length}</span></button>)}</div>
+              <Chip key={f} on={filter === f} onClick={() => setFilter(f)}>{LABEL[f]} <span>{f === 'all' ? rows.length : rows.filter(r => r.status === f).length}</span></Chip>)}</div>
             <select id="from" aria-label="Business" value={from} onChange={e => setFrom(e.target.value as typeof from)}><option value="all">Both</option>{data.sellers.map(x => <option key={x.id} value={x.id}>{COUNTRY[x.country].label}</option>)}</select>
             <input id="search" type="search" placeholder="Search number, client or work" aria-label="Search invoices" value={query} onChange={e => setQuery(e.target.value)} />
           </div>
           <table className="list">
             <thead><tr><Head k="number">Number</Head><Head k="client">Client</Head><th>Status</th><Head k="issued">Issued</Head><Head k="due">Due</Head><Head k="total" end>Total</Head><th><span className="sr">Actions</span></th></tr></thead>
-            <tbody>{shown.map(({ inv, status, client, total, seller }) => <tr key={inv.id}>
+            <tbody>{shown.map(({ inv, status, client, total, country }) => <tr key={inv.id}>
               <td className="num"><a href={`#invoice-${inv.id}`}>{inv.number || 'No number'}</a></td>
-              <td className="who">{client || <span className="soft">No client yet</span>}<small className={`tag ${sellerOf(inv, data).country}`}>{seller}</small></td>
+              <td className="who">{client || <span className="muted">No client yet</span>}<BusinessTag country={country} /></td>
               <td className="st"><Badge status={status} /></td>
               <td className="iss">{formatDate(inv.issued)}</td>
-              <td className={`when ${status}`} title={formatDate(inv.due)}>{when(inv, status)}</td>
+              <td className={status === 'overdue' ? 'when late' : 'when'} title={formatDate(inv.due)}>{when(inv, status)}</td>
               <td className="sum end">{formatMoney(total, inv.currency)}</td>
               <td className="act end">{status === 'sent' || status === 'overdue'
                 ? <Button variant="quiet" aria-label={`Mark ${inv.number} as paid`} onClick={() => setPaying(inv)}>Mark paid</Button>
-                : <Button variant="quiet" className="wide" aria-label={`Duplicate ${inv.number}`} onClick={() => { const copy = duplicate(inv, data); putInvoice(copy); location.hash = `invoice-${copy.id}` }}>Duplicate</Button>}</td>
+                : status === 'paid' ? <Button variant="quiet" aria-label={`Repeat ${inv.number}`} onClick={() => repeatInvoice(inv)}>Repeat</Button> : null}</td>
             </tr>)}</tbody>
           </table>
-          {!shown.length && <p className="none">Nothing matches. <Button variant="quiet" onClick={() => { setFilter('all'); setFrom('all'); setQuery('') }}>Show all invoices</Button></p>}
+          {!shown.length && <p>Nothing matches. <Button variant="quiet" onClick={() => { setFilter('all'); setFrom('all'); setQuery('') }}>Show all invoices</Button></p>}
         </>}
     </section>
   </>

@@ -7,7 +7,7 @@ import { host } from '../lib/storage'
 import { COUNTRY, yearOf, yearReport } from '../lib/tax'
 import type { Invoice } from '../lib/types'
 import { putInvoice, toast, useStore } from '../store'
-import { Button, Field, NumberInput, TextField } from './kit'
+import { Button, Field, NumberInput, Rows, TextField, Tile } from './kit'
 
 /** Records money that arrived: the day, the amount, and that day's exchange rate. */
 export function PaymentDialog({ inv, onClose }: { inv: Invoice; onClose: () => void }) {
@@ -51,31 +51,30 @@ export function PaymentDialog({ inv, onClose }: { inv: Invoice; onClose: () => v
   const row = all?.rows.find(r => r.inv.id === inv.id)
   const money = (n: number) => formatMoney(n, base)
 
-  return <dialog ref={ref} aria-labelledby="pay-title" onClose={onClose}>
+  return <dialog className="sheet" ref={ref} aria-labelledby="pay-title" onClose={onClose}>
     <form onSubmit={e => { e.preventDefault(); if (!ready) return; putInvoice(next); toast(`${inv.number} is paid, ${money(row!.base)}`, () => putInvoice(inv)); ref.current?.close() }}>
       <h2 id="pay-title" tabIndex={-1}>Payment for {inv.number}</h2>
       <div className="grid">
-        <TextField label="Credited to your account on" type="date" max={today()} value={day} onText={d => { setDay(d); if (!same) setRate(0); setGbpRate(0); void find(d) }} />
+        <TextField label="Credited on" type="date" max={today()} value={day} onText={d => { setDay(d); if (!same) setRate(0); setGbpRate(0); void find(d) }} />
         <Field label={`Amount received, ${inv.currency}`}>{id => <NumberInput id={id} value={received / 100} onValue={n => setReceived(Math.round(n * 100))} />}</Field>
         {!same && <Field label={`${base} for 1 ${inv.currency}`}>{id => <NumberInput id={id} value={rate} decimals={6} max={1e6} onValue={typed(setRate)} />}</Field>}
         {askGbp && <Field label="UAH for 1 GBP">{id => <NumberInput id={id} value={gbpRate} decimals={6} max={1e6} onValue={typed(setGbpRate)} />}</Field>}
       </div>
-      {(!same || askGbp) && day && <p className="soft" role="status">
+      {(!same || askGbp) && day && <p className="muted" role="status">
         {look === 'busy' ? 'Getting the official rate for this day' : look === 'done' ? (ua ? 'National Bank of Ukraine rate for this day.' : 'Worked out from National Bank of Ukraine rates for this day. You can type another one.')
           : <>{look === 'failed' && 'The rate did not load. '}{ua
             ? <>Copy "rate" for this day from the National Bank: {!same && <a href={nbuUrl(inv.currency, day)} target="_blank" rel="noreferrer">{inv.currency}</a>}{!same && askGbp && ', '}{askGbp && <a href={nbuUrl('GBP', day)} target="_blank" rel="noreferrer">GBP</a>}.</>
             : <>Use your bank's rate or the <a href={HMRC_URL} target="_blank" rel="noreferrer">HMRC exchange rates</a>.</>}</>}
         {online && look !== 'busy' && look !== 'done' && <Button variant="quiet" onClick={() => void find(day)}>Get the rate</Button>}
       </p>}
-      <div className="result" aria-live="polite">
-        {row && all ? <dl>
-          <dt>Income in {base}</dt><dd className="big">{money(row.base)}</dd>
-          {ua && <><dt>In pounds</dt><dd>{row.gbp === null ? 'Add the GBP rate' : formatMoney(row.gbp, 'GBP')}</dd></>}
-          <dt>{ua ? `Tax, ${row.payment.taxes.map(t => `${t.name.toLowerCase()} ${t.pct}%`).join(' and ')}` : 'Tax it adds this year, estimate'}</dt>
-          <dd className="big">{money(row.tax)}</dd>
-          {ua && row.gbp !== null && <><dt>Tax in pounds</dt><dd>{formatMoney(inv.currency === 'GBP' ? Math.round(row.tax / row.payment.rate) : Math.round(row.tax / row.payment.gbpRate), 'GBP')}</dd></>}
-        </dl> : <p>{day > today() ? 'The date is in the future.' : 'Fill in the rate to see your income and tax.'}</p>}
-      </div>
+      <Tile tone="highlight" aria-live="polite">
+        {row && all ? <Rows rows={[
+          [`Income in ${base}`, <b>{money(row.base)}</b>],
+          ua && ['In pounds', row.gbp === null ? 'Add the GBP rate' : formatMoney(row.gbp, 'GBP')],
+          [ua ? `Tax, ${row.payment.taxes.map(t => `${t.pct}%`).join(' + ')}` : 'Tax it adds, estimate', <span className="title">{money(row.tax)}</span>],
+          ua && row.gbp !== null && ['Tax in pounds', formatMoney(Math.round(row.tax / (inv.currency === 'GBP' ? row.payment.rate : row.payment.gbpRate)), 'GBP')],
+        ]} /> : <p>{day > today() ? 'The date is in the future.' : 'Fill in the rate to see your income and tax.'}</p>}
+      </Tile>
       <div className="acts end"><Button onClick={() => ref.current?.close()}>Cancel</Button><Button variant="primary" type="submit" disabled={!ready}>Save payment</Button></div>
     </form>
   </dialog>

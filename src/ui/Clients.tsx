@@ -25,9 +25,9 @@ export function Clients() {
               <TextField label="Tax or company number" value={c.taxId} onText={taxId => putClient({ ...c, taxId })} />
               <AreaField label="Address" wrap="full" value={c.address} onText={address => putClient({ ...c, address })} />
             </div></fieldset>
-            <Button variant="quiet" className="del" onClick={() => { removeClient(c); setOpen(data.clients.find(x => x.id !== c.id)?.id ?? '') }}>Delete this client</Button>
-            <small className="soft">Invoices you already sent keep the client's details as they were.</small>
-          </div> : <p className="soft">Choose a client from the list.</p>}
+            <Button variant="danger" className="outdent" onClick={() => { removeClient(c); setOpen(data.clients.find(x => x.id !== c.id)?.id ?? '') }}>Delete this client</Button>
+            <small>Invoices you already sent keep the client's details as they were.</small>
+          </div> : <p className="muted">Choose a client from the list.</p>}
         </div>}
     </section>
   </>
