@@ -67,14 +67,12 @@ export function PaymentDialog({ inv, onClose }: { inv: Invoice; onClose: () => v
             : <>Use your bank's rate or the <a href={HMRC_URL} target="_blank" rel="noreferrer">HMRC exchange rates</a>.</>}</>}
         {online && look !== 'busy' && look !== 'done' && <Button variant="quiet" onClick={() => void find(day)}>Get the rate</Button>}
       </p>}
-      <Tile tone="highlight" aria-live="polite">
-        {row && all ? <Rows rows={[
+      <div aria-live="polite">{row && all ? <Tile tone="highlight"><Rows rows={[
           [`Income in ${base}`, <b>{money(row.base)}</b>],
           ua && ['In pounds', row.gbp === null ? 'Add the GBP rate' : formatMoney(row.gbp, 'GBP')],
           [ua ? `Tax, ${row.payment.taxes.map(t => `${t.pct}%`).join(' + ')}` : 'Tax it adds, estimate', <span className="title">{money(row.tax)}</span>],
           ua && row.gbp !== null && ['Tax in pounds', formatMoney(Math.round(row.tax / (inv.currency === 'GBP' ? row.payment.rate : row.payment.gbpRate)), 'GBP')],
-        ]} /> : <p>{day > today() ? 'The date is in the future.' : 'Fill in the rate to see your income and tax.'}</p>}
-      </Tile>
+        ]} /></Tile> : <p className="muted">{day > today() ? 'The date is in the future.' : 'Fill in the rate to see your income and tax.'}</p>}</div>
       <div className="acts end"><Button onClick={() => ref.current?.close()}>Cancel</Button><Button variant="primary" type="submit" disabled={!ready}>Save payment</Button></div>
     </form>
   </dialog>
