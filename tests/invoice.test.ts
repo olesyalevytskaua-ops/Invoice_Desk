@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { addDays, daysBetween } from '../src/lib/dates'
 import { emptyData, lastFor, markSent, missing, moveMonths, newInvoice, nextNumber, parties, repeat, shownStatus, switchSeller, upgrade } from '../src/lib/invoice'
+import { deadlines, fridayBefore, toIcs } from '../src/lib/deadlines'
 import { formatMoney, lineTotal, parseNumber, totals } from '../src/lib/money'
 import { buildPdf } from '../src/lib/pdf'
 import { sampleData } from '../src/lib/sample'
@@ -136,5 +137,35 @@ describe('repeating an invoice', () => {
     const d = sampleData()
     expect(lastFor({ ...newInvoice(d, 'uk'), clientId: 'c3' }, { ...d, invoices: d.invoices.slice(0, 8) })?.number).toMatch(/^UK-\d{4}-003$/)
     expect(lastFor({ ...newInvoice(d, 'me'), clientId: 'c3' }, d)).toBeNull()
+  })
+})
+
+describe('tax calendar', () => {
+  const from = '2026-12-22'
+  const days = (list: ReturnType<typeof deadlines>, id: string) => list.filter(d => d.id.startsWith(id)).map(d => `${d.day} ${d.id.split('-').pop()}`)
+  it('knows the Ukrainian dates for the quarter', () => {
+    expect(days(deadlines(emptyData(), from), 'ua-2026-q4')).toEqual(['2027-01-19 social', '2027-02-09 return', '2027-02-19 tax'])
+    expect(days(deadlines(emptyData(), from), 'ua-2027-q1')).toEqual(['2027-04-19 social', '2027-05-10 return', '2027-05-20 tax'])
+    expect(days(deadlines(emptyData(), from), 'ua-2027-q2')).toEqual(['2027-07-19 social', '2027-08-09 return', '2027-08-19 tax'])
+    expect(days(deadlines(emptyData(), from), 'ua-2027-q3')).toEqual(['2027-10-19 social', '2027-11-09 return', '2027-11-19 tax'])
+  })
+  it('knows the UK dates', () => expect(days(deadlines(emptyData(), from), 'uk-')).toEqual(['2027-01-31 return', '2027-07-31 second', '2027-10-05 register']))
+  it('keeps a date on its own day and drops it the day after', () => {
+    expect(deadlines(emptyData(), '2027-01-19')[0].day).toBe('2027-01-19')
+    expect(deadlines(emptyData(), '2027-01-20')[0].day).toBe('2027-01-31')
+  })
+  it('names the Friday before a weekend', () => expect(['2027-01-31', '2027-07-31', '2027-01-19', '2026-02-21'].map(fridayBefore)).toEqual(['2027-01-29', '2027-07-30', null, '2026-02-20']))
+  it('counts the tax of the quarter from recorded payments', () => {
+    const d = emptyData()
+    const paid = (paidOn: string) => ({ ...newInvoice(d), id: paidOn, sellerId: 'me' as const, status: 'paid' as const, currency: 'USD' as const, paidOn, payment: { received: 100000, rate: 40, gbpRate: 55, taxes: FOP_TAXES } })
+    d.invoices = [paid('2026-09-30'), paid('2026-10-01'), paid('2026-12-31')]
+    expect(deadlines(d, from).find(x => x.id === 'ua-2026-q4-tax')!.amount).toBe(480000)
+  })
+  it('writes a calendar file with short lines and a reminder', () => {
+    const file = toIcs(deadlines(emptyData(), from))
+    expect(file.split('\r\n').every(l => l.length <= 75)).toBe(true)
+    expect(file.match(/BEGIN:VEVENT/g)).toHaveLength(15)
+    expect(file).toContain('DTSTART;VALUE=DATE:20270119\r\nDTEND;VALUE=DATE:20270120')
+    expect(file).toContain('TRIGGER:-P7D')
   })
 })

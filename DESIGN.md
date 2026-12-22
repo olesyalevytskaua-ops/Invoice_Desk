@@ -130,6 +130,7 @@ Steps of 4. If a gap is not in this table, pick the nearest one.
 | Say how an invoice is doing | Badge | A business colour |
 | Say which business | Business tag, or the tone of a tile | A badge |
 | A number with a caption | Stat in a tile | Bold text in a paragraph |
+| A day by which something must be done | Date row | A badge or a tile for each date |
 | Names with values | Rows | A table with two columns |
 
 ### Button
@@ -170,6 +171,10 @@ A caption above, a number below, and a note under it if needed. The size is disp
 ### Rows
 
 Names on the left, values on the right, aligned by the text line. The value that matters is semibold.
+
+### DateRow
+
+A deadline. The day sits on its business colour, then what to do with a note under it, then the sum when the app knows it. On a phone the sum goes under the note. If the day is on a weekend, the note names the Friday before.
 
 ### Field
 
