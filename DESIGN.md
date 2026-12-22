@@ -102,9 +102,9 @@ Steps of 4. If a gap is not in this table, pick the nearest one.
 | `space-1` | 4px | Icon to its word, a sum to its caption. |
 | `space-2` | 8px | Between chips, buttons and tiles in a group. |
 | `space-3` | 12px | Between fields. Row padding. |
-| `space-4` | 16px | Tile padding on a phone. Screen edge. |
-| `space-5` | 20px | Tile padding on a wide screen. |
-| `space-6` | 24px | Between a title and its content. |
+| `space-4` | 16px | Row padding inside controls. |
+| `space-5` | 20px | Tile padding. |
+| `space-6` | 24px | Screen edge on a phone. Between a title and its content. |
 | `space-8` | 32px | Between sections. |
 | `space-10` | 40px | Between columns. |
 | `space-16` | 64px | Bottom of a page. |
@@ -161,7 +161,7 @@ A small pill in the business colour with the name of the country. It says which 
 
 ### Tile
 
-A block with 24 px corners and no border. Four tones: plain (white), ua, uk and highlight. Padding is 16 px on a phone and 20 px on a wide screen. Tiles do not go inside tiles.
+A block with 24 px corners and no border. Four tones: plain (white), ua, uk and highlight. Padding is 20 px. Tiles do not go inside tiles.
 
 ### Stat
 
