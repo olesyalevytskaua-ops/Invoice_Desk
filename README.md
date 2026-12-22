@@ -10,12 +10,13 @@ The app opens with made-up clients and invoices, so you can look around straight
 
 1. [Design system](#design-system)
 2. [How a change is made](#how-a-change-is-made)
-3. [Project structure](#project-structure)
-4. [What it does](#what-it-does)
-5. [Design decisions](#design-decisions)
-6. [Technical decisions](#technical-decisions)
-7. [How tax is counted](#how-tax-is-counted)
-8. [Run locally](#run-locally)
+3. [App structure](#app-structure)
+4. [Project structure](#project-structure)
+5. [What it does](#what-it-does)
+6. [Design decisions](#design-decisions)
+7. [Technical decisions](#technical-decisions)
+8. [How tax is counted](#how-tax-is-counted)
+9. [Run locally](#run-locally)
 
 ![Three phone screens: the dashboard, a new invoice and a payment](docs/screens.png)
 
@@ -56,6 +57,22 @@ token  →  component  →  screen  →  test
 2. **Component:** the token is used in a component, with all its states.
 3. **Screen:** the screen is put together from components, on a phone first.
 4. **Test:** colours, readability, money, tax and dates are checked before anything goes live.
+
+## App structure
+
+Five places, and one path that an invoice follows through them.
+
+![Map of the app: Invoices, Clients, Tax calendar, Summary and My details, and the path of an invoice from new to paid](docs/structure.png)
+
+| Place | What people find there |
+|---|---|
+| **Invoices** | Totals for each country, the next tax date, the list with filters, Mark paid and Repeat |
+| **Clients** | Repeat clients with their contact and address |
+| **Tax calendar** | Every date for both countries, the tax due, reminders for the phone |
+| **Summary** | Received, tax and what is left, by tax year, with a file for the accountant |
+| **My details** | The two businesses, bank details, numbering, backup |
+
+On a phone the tax calendar opens from the date at the top of Invoices.
 
 ## Project structure
 
