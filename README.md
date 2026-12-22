@@ -2,9 +2,19 @@
 
 Invoicing for a freelancer who works across two countries.
 
-I get paid in dollars through my Ukrainian business and a UK business, invoicing in pounds, comes next. For every payment I need to know what it was worth in hryvnias on the day it arrived, how much tax that means, and what it comes to in pounds. I designed and built Invoice desk to answer that in one place.
+**[Open the app](https://olesyalevytskaua-ops.github.io/Invoice_Desk/)** · [Case study](https://olesyalevytska.com/case-invoice-desk.html) · [Design system](DESIGN.md)
+
+![Invoice desk on a desktop and on a phone: totals for Ukraine and the UK, and a payment with that day's exchange rate](docs/cover.png)
+
+I get paid in dollars through my Ukrainian business. A UK business, with invoices in pounds, comes next. For every payment I need to know what it was worth in hryvnias on the day it arrived, how much tax that means, and what it comes to in pounds. I designed and built Invoice desk to answer that in one place.
 
 The app opens with made-up clients and invoices, so you can look around straight away. Choose **Start with my own** to use it for real.
+
+## See it move
+
+<p align="center"><a href="docs/demo.mp4"><img src="docs/demo.gif" width="270" alt="An 18 second tour: a folded square opens into a phone, tiles for both countries rise from the screen, a payment is converted, tax dates fly out of the calendar"></a></p>
+
+<p align="center"><a href="docs/demo.mp4">Watch with sound</a></p>
 
 ## Contents
 
@@ -17,8 +27,6 @@ The app opens with made-up clients and invoices, so you can look around straight
 7. [Technical decisions](#technical-decisions)
 8. [How tax is counted](#how-tax-is-counted)
 9. [Run locally](#run-locally)
-
-![Three phone screens: the dashboard, a new invoice and a payment](docs/screens.png)
 
 ## Design system
 
