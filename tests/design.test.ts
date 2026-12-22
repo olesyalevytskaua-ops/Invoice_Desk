@@ -27,7 +27,7 @@ describe('design system', () => {
 
   it('describes every component in DESIGN.md', () => {
     const doc = read('DESIGN.md')
-    for (const c of ['Button', 'IconButton', 'Chip', 'Badge', 'BusinessTag', 'Tile', 'Stat', 'Rows', 'Field', 'Fold', 'Sheet', 'Toast', 'TabBar']) expect(doc).toContain(`### ${c}\n`)
+    for (const c of ['Button', 'IconButton', 'Chip', 'Badge', 'BusinessTag', 'Tile', 'Stat', 'Rows', 'DateRow', 'Field', 'Fold', 'Sheet', 'Toast', 'TabBar']) expect(doc).toContain(`### ${c}\n`)
   })
 
   it('uses only tokens that exist', () => {

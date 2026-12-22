@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import tokens from '../../design/tokens.json'
-import { Badge, Button, BusinessTag, Chip, Field, IconLink, NumberInput, Rows, Stat, TextField, Tile } from './kit'
+import { Badge, Button, BusinessTag, Chip, DateRow, Field, IconLink, NumberInput, Rows, Stat, TextField, Tile } from './kit'
 
 const colours = tokens.color.tokens
 const firstRole = colours.findIndex(c => c.name === 'page')
@@ -29,7 +29,8 @@ export function DesignSystem() {
       <section><h2>Status and business</h2><div className="acts"><Badge status="draft" /><Badge status="sent" /><Badge status="overdue" /><Badge status="paid" /></div><div className="acts"><BusinessTag country="UA" /><BusinessTag country="UK" /></div></section>
       <section><h2>Tiles</h2><div className="swatches">
         <Tile tone="ua"><Stat label="Ukraine" value="$3,800.00" /></Tile><Tile tone="uk"><Stat label="UK" value="£1,620.00" /></Tile>
-        <Tile tone="highlight"><Stat label="Tax" value="£615.42" /></Tile><Tile><Rows rows={[['Qty', '5'], ['Rate', '£360']]} /></Tile></div></section>
+        <Tile tone="highlight"><Stat label="Tax" value="£615.42" /></Tile><Tile><Rows rows={[['Qty', '5'], ['Rate', '£360']]} /></Tile></div>
+        <ul className="dates"><DateRow day="2027-02-19" country="UA" title="Pay single tax and military levy" note="Q4 2026" value="₴5,738.04" /></ul></section>
       <section><h2>Fields</h2><div className="grid three">
         <TextField label="Text" hint="Helper text" value={text} onText={setText} />
         <Field label="Number" hint="Try 1 250,50 or letters">{id => <NumberInput id={id} value={n} onValue={setN} />}</Field>

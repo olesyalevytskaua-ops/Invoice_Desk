@@ -25,6 +25,11 @@ export const Stat = ({ label, value, size = 'title', children }: { label: string
 export const Rows = ({ rows, className = '' }: { rows: (false | [label: string, value: ReactNode])[]; className?: string }) =>
   <dl className={`rows ${className}`}>{rows.map(r => r && <Fragment key={r[0]}><dt>{r[0]}</dt><dd>{r[1]}</dd></Fragment>)}</dl>
 
+/** A date people must not miss: the day, what to do, and the sum when it is known. */
+export const DateRow = ({ day, country, title, note, value }: { day: string; country: Country; title: string; note: string; value?: string }) =>
+  <li className="date-row"><time className={`tone-${toneOf(country)}`} dateTime={day}><b>{Number(day.slice(8))}</b>{new Intl.DateTimeFormat('en-GB', { month: 'short' }).format(new Date(`${day}T12:00`))}</time>
+    <div><b>{title}</b><small>{note}</small></div>{value && <strong>{value}</strong>}</li>
+
 export const IconLink = ({ icon, label, href }: { icon: 'arrow' | 'back'; label: string; href: string }) =>
   <a className="icon-btn" href={href} aria-label={label}><Icon name={icon} /></a>
 

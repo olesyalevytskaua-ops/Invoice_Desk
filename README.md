@@ -1,23 +1,32 @@
 # Invoice desk
 
-Invoicing for a freelancer who runs two businesses in two countries.
+Invoicing for a freelancer who works across two countries.
 
-I get paid in dollars through my Ukrainian business and invoice in pounds from a UK one. For every payment I need to know what it was worth in hryvnias on the day it arrived, how much tax that means, and what it comes to in pounds. I designed and built Invoice desk to answer that in one place.
+**[Open the app](https://olesyalevytskaua-ops.github.io/Invoice_Desk/)** · [Case study](https://olesyalevytska.com/case-invoice-desk.html) · [Design system](DESIGN.md)
+
+![Invoice desk on a desktop and on a phone: totals for Ukraine and the UK, and a payment with that day's exchange rate](docs/cover.png)
+
+I get paid in dollars through my Ukrainian business. A UK business, with invoices in pounds, comes next. For every payment I need to know what it was worth in hryvnias on the day it arrived, how much tax that means, and what it comes to in pounds. I designed and built Invoice desk to answer that in one place.
 
 The app opens with made-up clients and invoices, so you can look around straight away. Choose **Start with my own** to use it for real.
+
+## See it move
+
+<p align="center"><a href="docs/demo.mp4"><img src="docs/demo.gif" width="270" alt="An 18 second tour: a folded square opens into a phone, tiles for both countries rise from the screen, a payment is converted, tax dates fly out of the calendar"></a></p>
+
+<p align="center"><a href="docs/demo.mp4">Watch with sound</a></p>
 
 ## Contents
 
 1. [Design system](#design-system)
 2. [How a change is made](#how-a-change-is-made)
-3. [Project structure](#project-structure)
-4. [What it does](#what-it-does)
-5. [Design decisions](#design-decisions)
-6. [Technical decisions](#technical-decisions)
-7. [How tax is counted](#how-tax-is-counted)
-8. [Run locally](#run-locally)
-
-![Three phone screens: the dashboard, a new invoice and a payment](docs/screens.png)
+3. [App structure](#app-structure)
+4. [Project structure](#project-structure)
+5. [What it does](#what-it-does)
+6. [Design decisions](#design-decisions)
+7. [Technical decisions](#technical-decisions)
+8. [How tax is counted](#how-tax-is-counted)
+9. [Run locally](#run-locally)
 
 ## Design system
 
@@ -44,7 +53,7 @@ Every screen is built from one design system. The full rules are in **[DESIGN.md
 
 ### Components
 
-Button · Icon button · Chip · Badge · Business tag · Tile · Stat · Rows · Field · Fold · Sheet · Toast · Tab bar
+Button · Icon button · Chip · Badge · Business tag · Tile · Stat · Rows · Date row · Field · Fold · Sheet · Toast · Tab bar
 
 ## How a change is made
 
@@ -56,6 +65,22 @@ token  →  component  →  screen  →  test
 2. **Component:** the token is used in a component, with all its states.
 3. **Screen:** the screen is put together from components, on a phone first.
 4. **Test:** colours, readability, money, tax and dates are checked before anything goes live.
+
+## App structure
+
+Five places, and one path that an invoice follows through them.
+
+![Map of the app: Invoices, Clients, Tax calendar, Summary and My details, and the path of an invoice from new to paid](docs/structure.png)
+
+| Place | What people find there |
+|---|---|
+| **Invoices** | Totals for each country, the next tax date, the list with filters, Mark paid and Repeat |
+| **Clients** | Repeat clients with their contact and address |
+| **Tax calendar** | Every date for both countries, the tax due, reminders for the phone |
+| **Summary** | Received, tax and what is left, by tax year, with a file for the accountant |
+| **My details** | The two businesses, bank details, numbering, backup |
+
+On a phone the tax calendar opens from the date at the top of Invoices.
 
 ## Project structure
 
@@ -75,6 +100,7 @@ src/
     Invoice*.tsx, …      the screens
   lib/
     money.ts, tax.ts     sums, exchange rates and tax
+    deadlines.ts         the tax calendar
     invoice.ts           numbering, status, repeating
     pdf.ts               the A4 invoice
     storage.ts           saving
@@ -88,6 +114,7 @@ tests/                   design system rules, money, tax, invoices
 - **Download a print-ready PDF.** Invoices are in English. Ukrainian text and the ₴ sign work too.
 - **Record a payment at that day's exchange rate.** See the income, the tax and the value in pounds before you save.
 - **See each business on its own.** Received, tax, invoiced and unpaid, counted from the start of that country's tax year. Export the summary as CSV for an accountant.
+- **See what is due and when.** One tax calendar for both countries, with the tax for each quarter already counted. Save the dates to your phone's calendar with a reminder a week before.
 - **Repeat an invoice.** For the same work every month: same client, sum and terms, with a new number, new dates and the month in the text moved on.
 - **Follow the status.** Draft, Sent, Overdue or Paid. Overdue is worked out from the due date.
 - **Pick repeat clients from a list.**
@@ -116,6 +143,7 @@ Works on phone and desktop, in light and dark mode.
 | Tax year starts | 1 January | 6 April |
 | Reported in | UAH | GBP |
 | Rule | 5% single tax and 1% military levy, at the National Bank of Ukraine rate for the day of credit | Estimate: Income Tax and Class 4 National Insurance at 2026/27 rates |
+| Main dates | Return 40 days after each quarter, tax 10 days later, ЄСВ by the 19th after each quarter | Return and payment by 31 January, second payment on account by 31 July |
 | Not included | Social contribution (ЄСВ) | Expenses and other income |
 
 These numbers help with planning. They are not tax advice.

@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { daysBetween, formatDate, today } from '../lib/dates'
+import { deadlines } from '../lib/deadlines'
 import { parties, sellerOf, shownStatus } from '../lib/invoice'
 import { formatMoney, totals } from '../lib/money'
 import { COUNTRY, needsRate, yearOf, yearReport } from '../lib/tax'
 import { CURRENCIES, type Invoice, type Seller, type ShownStatus } from '../lib/types'
 import { repeatInvoice, useStore } from '../store'
 import { Badge, Button, BusinessTag, Chip, IconLink, Rows, Stat, Tile, toneOf } from './kit'
+import { Icon } from './icons'
 import { PaymentDialog } from './PaymentDialog'
 
 const FILTERS = ['all', 'draft', 'sent', 'overdue', 'paid'] as const
@@ -20,6 +22,7 @@ export function InvoiceList({ onNew }: { onNew: () => void }) {
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: 'issued', dir: -1 })
   const day = today()
+  const next = deadlines(data, day)[0]
 
   const every = data.invoices.map(inv => ({ inv, country: sellerOf(inv, data).country, status: shownStatus(inv, day), client: parties(inv, data).client?.name ?? '', total: totals(inv).total }))
   const rows = every.filter(r => from === 'all' || r.inv.sellerId === from)
@@ -61,7 +64,7 @@ export function InvoiceList({ onNew }: { onNew: () => void }) {
   return <>
     {paying && <PaymentDialog inv={paying} onClose={() => setPaying(null)} />}
     <section className="band">
-      <h1>Invoices</h1>
+      <div className="bar"><h1>Invoices</h1>{next && <a className="btn secondary" href="#calendar"><Icon name="calendar" />Tax date {formatDate(next.day).replace(/ \d{4}$/, '')}</a>}</div>
       <div className="boards">{boards.map(b => <div className="board" key={b.s.id}>
         <Tile tone={toneOf(b.s.country)} aria-labelledby={`b-${b.s.id}`}>
           <header><div><h2 id={`b-${b.s.id}`}>{b.label}</h2><p className="muted">since {formatDate(b.year.start)}</p></div>

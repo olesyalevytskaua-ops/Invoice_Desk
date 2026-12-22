@@ -47,9 +47,9 @@ export function Summary({ id }: { id: Seller['id'] }) {
         <thead><tr><th>Quarter</th><th>Received</th>{r.taxes.map(t => <th key={t.name}>{t.name}</th>)}<th>Tax in total</th></tr></thead>
         <tbody>{quarters.map(q => <tr key={q.name}><td><b>{q.name}</b> <span className="muted">{q.months}</span></td><td data-l="Received">{money(q.r.received)}</td>
           {r.taxes.map(t => <td key={t.name} data-l={t.name}>{money(q.r.taxes.find(x => x.name === t.name)?.amount ?? 0)}</td>)}<td data-l="Tax in total"><b>{money(q.r.tax)}</b></td></tr>)}</tbody></table></div>
-        <p className="muted">The fixed social contribution (ESV) is not included.</p></section>
+        <p className="muted">The fixed social contribution (ESV) is not included. When to pay is in the <a href="#calendar">tax calendar</a>.</p></section>
         : <section><h2>How the tax adds up</h2><Rows className="sum-up" rows={r.taxes.map(t => [t.name, <b>{money(t.amount)}</b>])} />
-          <p className="muted">The first £12,570 of the year is free of both. This is an estimate for a sole trader at 2026/27 rates on this income alone, without your expenses or other income.</p></section>}
+          <p className="muted">The first £12,570 of the year is free of both. This is an estimate for a sole trader at 2026/27 rates on this income alone, without your expenses or other income. When to pay is in the <a href="#calendar">tax calendar</a>.</p></section>}
 
       <section><h2>Payments</h2>{r.rows.length ? <div className="scroll"><table className="nums">
         <thead><tr><th>Credited</th><th>Invoice</th><th>Client</th><th>Received</th><th>Rate</th><th>In {base}</th><th>Tax</th>{country === 'UA' && <th>In GBP</th>}</tr></thead>
