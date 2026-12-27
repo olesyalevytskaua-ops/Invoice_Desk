@@ -17,7 +17,8 @@ describe('design system', () => {
     for (const f of code) expect(strip(read(f)).match(/#[0-9a-f]{3,8}\b(?=[;,)}\s'"])|rgba?\(|hsla?\(/gi) ?? [], f).toEqual([])
   })
 
-  it('has no raw text size, corner or gap in components and screens', () => {
+  it('has no raw text size, corner, gap or duration in components and screens', () => {
+    for (const f of styles) expect(strip(read(f)).match(/(?:transition|animation)[a-z-]*:[^;}]*\b\d*\.?\d+m?s\b/g) ?? [], f).toEqual([])
     for (const f of styles.slice(0, 2)) {
       const bad = [...strip(read(f)).matchAll(/(?:^|[;{\s])((?:font-size|font|border-radius|gap|padding[a-z-]*|margin[a-z-]*)):([^;}]+)/g)]
         .filter(([, , v]) => /\d*\.?\d+(px|rem|em)\b/.test(v.replace(/calc\((72|84)px/g, ''))).map(m => `${m[1]}:${m[2]}`)
@@ -31,7 +32,7 @@ describe('design system', () => {
   })
 
   it('uses only tokens that exist', () => {
-    const known = new Set([...css.matchAll(/--([a-z0-9-]+):/g)].map((m: RegExpMatchArray) => m[1]).concat('gut', 'biz'))
+    const known = new Set([...css.matchAll(/--([a-z0-9-]+):/g)].map((m: RegExpMatchArray) => m[1]).concat('gut', 'biz', 'dx', 'dy', 'i'))
     for (const f of styles) for (const [, name] of read(f).matchAll(/var\(--([a-z0-9-]+)/g)) expect(known.has(name), `${f} ${name}`).toBe(true)
   })
 

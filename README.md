@@ -36,7 +36,7 @@ Every screen is built from one design system. The full rules are in **[DESIGN.md
 
 - **One source.** All values live in [`design/tokens.json`](design/tokens.json). A script turns them into CSS, PDF colours and the tables in the docs.
 - **A colour means one thing.** Palette colours are never used directly. Code uses roles, such as `business-ua` or `highlight`.
-- **Tests guard it.** They fail on a raw colour, text size, corner or gap, and on text that is hard to read in either theme.
+- **Tests guard it.** They fail on a raw colour, text size, corner, gap or duration, and on text that is hard to read in either theme.
 
 ### Text styles
 

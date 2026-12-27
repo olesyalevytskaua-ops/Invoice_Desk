@@ -18,7 +18,7 @@ const styles = tokens.type.groups.flatMap(g => g.styles)
 export const typeCss = `:root{--font-sans:${tokens.type.families.sans};
 ${styles.map(s => `--text-${s.name}:${s.fontWeight} ${s.fontSize}/${s.lineHeight} var(--font-sans);--track-${s.name}:${s.letterSpacing ?? 0};`).join('\n')}}
 `
-const plain = ['spacing', 'radius', 'size', 'line'].flatMap(k => tokens[k].tokens)
+const plain = ['spacing', 'radius', 'size', 'line', 'motion'].flatMap(k => tokens[k].tokens)
 export const css = `/* Generated from design/tokens.json by npm run tokens. Do not edit. */
 :root{color-scheme:light dark;
 ${tokens.color.tokens.map(color).join('\n')}
@@ -47,6 +47,7 @@ export const blocks = {
   palette: table(['Colour', 'Value', 'Used for'], palette.map(t => [t.name, `\`${t.value}\``, t.usage.replace(/^Palette\. /, '')])),
   type: table(['Style', 'Size / line', 'Weight', 'Where'], styles.map(s => [`\`${s.name}\``, `${s.fontSize} / ${s.lineHeight}`, s.fontWeight, s.usage])),
   space: table(['Token', 'Value', 'Where'], ['spacing', 'radius', 'size', 'line'].flatMap(list)),
+  motion: table(['Token', 'Value', 'Where'], list('motion')),
 }
 export const fill = text => Object.entries(blocks).reduce((t, [k, v]) =>
   t.replace(new RegExp(`(<!-- ${k}:start -->)[\\s\\S]*?(<!-- ${k}:end -->)`), (_, a, b) => `${a}\n${v}\n${b}`), text)

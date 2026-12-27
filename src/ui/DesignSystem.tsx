@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import tokens from '../../design/tokens.json'
-import { Badge, Button, BusinessTag, Chip, DateRow, Field, IconLink, NumberInput, Rows, Stat, TextField, Tile } from './kit'
+import { toast } from '../store'
+import { Badge, Button, BusinessTag, Chip, DateRow, Field, IconLink, NumberInput, Rows, Sheet, Stat, TextField, Tile } from './kit'
 
 const colours = tokens.color.tokens
 const firstRole = colours.findIndex(c => c.name === 'page')
@@ -11,6 +12,7 @@ const Swatches = ({ list }: { list: typeof colours }) => <div className="swatche
 
 /** Everything the app is built from, read from design/tokens.json. Reached by #design-system, not linked in the menu. */
 export function DesignSystem() {
+  const [sheet, setSheet] = useState(false)
   const [text, setText] = useState('Northwick Veterinary')
   const [n, setN] = useState(12.5)
   const [chip, setChip] = useState('Draft')
@@ -23,6 +25,10 @@ export function DesignSystem() {
         <p style={{ font: `var(--text-${s.name})`, letterSpacing: `var(--track-${s.name})` }}>{s.sample}</p><small>{s.name}, {s.fontSize}/{s.lineHeight}, {s.fontWeight}. {s.usage}</small></div>)}</section>
       <section><h2>Spacing</h2><div className="steps">{tokens.spacing.tokens.map(s => <div key={s.name}><i style={{ width: s.value, height: s.value }} /><small>{s.name}</small><small>{s.value}</small></div>)}</div></section>
       <section><h2>Corners</h2><div className="swatches">{tokens.radius.tokens.map(r => <div key={r.name}><i style={{ borderRadius: r.value, background: 'var(--surface)' }} /><b>{r.name}</b><small>{r.value}. {r.usage}</small></div>)}</div></section>
+      <section><h2>Motion</h2><Rows rows={tokens.motion.tokens.map(t => [`${t.name}. ${t.usage}`, t.value])} />
+        <div className="acts"><Button onClick={() => setSheet(true)}>Open a sheet</Button><Button onClick={() => toast('This is a toast')}>Show a toast</Button></div>
+        {sheet && <Sheet titleId="ds-sheet" onClose={() => setSheet(false)}>{leave => <form onSubmit={e => { e.preventDefault(); leave() }}><h2 id="ds-sheet" tabIndex={-1}>A sheet</h2><p>It leaves the way it came.</p>
+          <div className="acts end"><Button variant="primary" type="submit">Close</Button></div></form>}</Sheet>}</section>
       <section><h2>Buttons</h2>{(['primary', 'secondary', 'quiet', 'danger'] as const).map(v => <div className="acts" key={v}><Button variant={v}>{v}</Button><Button variant={v} disabled>disabled</Button></div>)}
         <div className="acts"><IconLink icon="arrow" label="Open" href="#design-system" /><IconLink icon="back" label="Back" href="#design-system" /></div></section>
       <section><h2>Chips</h2><div className="chips">{['All', 'Draft', 'Sent'].map(c => <Chip key={c} on={chip === c} onClick={() => setChip(c)}>{c}</Chip>)}<Chip on={false} disabled>Disabled</Chip></div></section>

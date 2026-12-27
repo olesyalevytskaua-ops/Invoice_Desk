@@ -7,8 +7,12 @@ type Variant = 'primary' | 'secondary' | 'quiet' | 'danger'
 export const Button = ({ variant = 'secondary', className = '', ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) =>
   <button type="button" {...p} className={`btn ${variant} ${className}`} />
 
-export const Badge = ({ status }: { status: ShownStatus }) =>
-  <span className={`badge ${status}`}>{{ draft: 'Draft', sent: 'Sent', paid: 'Paid', overdue: 'Overdue' }[status]}{status === 'paid' && <Icon name="check" />}</span>
+/** Pops when the status changes in front of the person, not when a screen opens. */
+export const Badge = ({ status }: { status: ShownStatus }) => {
+  const first = useRef(status)
+  if (first.current !== status) first.current = '' as ShownStatus
+  return <span key={status} className={`badge ${status}${first.current === status ? '' : ' changed'}`}>{{ draft: 'Draft', sent: 'Sent', paid: 'Paid', overdue: 'Overdue' }[status]}{status === 'paid' && <Icon name="check" />}</span>
+}
 
 export type Tone = 'plain' | 'ua' | 'uk' | 'highlight'
 export const toneOf = (c: Country) => c.toLowerCase() as 'ua' | 'uk'
@@ -64,6 +68,39 @@ export function NumberInput({ value, onValue, max = 1e9, decimals = 2, ...p }: O
       if (n !== null && n <= Number(max)) { const f = 10 ** decimals; sent.current = Math.round(n * f) / f; onValue(sent.current) }
     }}
     onBlur={() => setText(show(sent.current))} />
+}
+
+/** Plays the way out of an element that has the class `leaving`, then calls `done`. Nothing to play means at once. */
+const afterMotion = (el: Element | null, done: () => void) =>
+  void Promise.allSettled((el?.getAnimations() ?? []).map(a => a.finished)).then(done)
+
+/** A dialog that arrives and leaves. `children` gets `leave`, which returns false when it is already on its way out. */
+export function Sheet({ titleId, onClose, children }: { titleId: string; onClose: () => void; children: (leave: () => boolean) => ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => { ref.current?.showModal(); document.getElementById(titleId)?.focus() }, [titleId])
+  const leave = () => {
+    const d = ref.current
+    if (!d || d.classList.contains('leaving')) return false
+    d.classList.add('leaving')
+    afterMotion(d, () => d.close())
+    return true
+  }
+  return <dialog className="sheet" ref={ref} aria-labelledby={titleId} onCancel={e => { e.preventDefault(); leave() }} onClose={onClose}>{children(leave)}</dialog>
+}
+
+/** Keeps the last message on screen while it leaves. */
+export function Toast({ toast, onUndo }: { toast: { text: string; undo?: () => void } | null; onUndo: () => void }) {
+  const [shown, setShown] = useState(toast)
+  const ref = useRef<HTMLDivElement>(null)
+  if (toast && toast !== shown) setShown(toast)
+  useEffect(() => {
+    if (toast || !shown) return
+    let on = true
+    afterMotion(ref.current, () => { if (on) setShown(null) })
+    return () => { on = false }
+  }, [toast, shown])
+  return shown && <div key={shown.text} ref={ref} className={toast ? 'toast' : 'toast leaving'} role="status"><span>{shown.text}</span>
+    {shown.undo && <button type="button" disabled={!toast} onClick={onUndo}>Undo</button>}</div>
 }
 
 /** Open on a wide screen. On a phone it starts closed and shows what is already filled in. */

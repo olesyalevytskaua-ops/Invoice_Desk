@@ -9,7 +9,7 @@ button,a,summary,label{-webkit-tap-highlight-color:transparent;touch-action:mani
 .display{font:var(--text-display);letter-spacing:var(--track-display)}.title{font:var(--text-title);letter-spacing:var(--track-title)}
 
 /* Button */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--size-control);padding:var(--space-2) var(--space-5);border:var(--line-control) solid transparent;border-radius:var(--radius-pill);background:none;font-weight:600;text-align:center;text-decoration:none;cursor:pointer;transition:background-color .12s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--size-control);padding:var(--space-2) var(--space-5);border:var(--line-control) solid transparent;border-radius:var(--radius-pill);background:none;font-weight:600;text-align:center;text-decoration:none;cursor:pointer;transition:background-color var(--dur-fast),scale var(--dur-fast)}
 .btn.primary{background:var(--action);color:var(--on-action)}.btn.primary:hover:enabled{background:var(--action-hover)}
 .btn.secondary{background:var(--surface);border-color:var(--control-border)}.btn.secondary:hover:not(:disabled){background:var(--subtle)}
 .btn.quiet,.btn.danger{padding-inline:var(--space-3)}.btn.quiet:hover:enabled,.btn.danger:hover:enabled{background:var(--subtle)}.btn.danger{color:var(--danger)}
@@ -58,7 +58,7 @@ input[aria-invalid]{border-color:var(--danger)}::placeholder{color:var(--text-mu
 /* Fold: a section that opens */
 .fold{border-top:var(--line-divider) solid var(--divider)}.fold summary{display:flex;align-items:center;gap:var(--space-3);min-height:56px;cursor:pointer;list-style:none}.fold summary::-webkit-details-marker{display:none}
 .fold summary b{font:var(--text-heading);white-space:nowrap}.fold summary span{flex:1 1 0;color:var(--text-muted);font:var(--text-label);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fold summary svg{flex:none;width:20px;height:20px;transition:rotate .12s}.fold summary:not(:has(span)) svg{margin-left:auto}.fold[open] summary svg{rotate:180deg}
+.fold summary svg{flex:none;width:20px;height:20px;transition:rotate var(--dur-base) var(--ease)}.fold summary:not(:has(span)) svg{margin-left:auto}.fold[open] summary svg{rotate:180deg}
 
 /* Sheet: a dialog. From the bottom on a phone, centred on a wide screen. */
 .sheet{width:min(520px,calc(100vw - var(--space-8)));max-width:none;max-height:calc(100dvh - var(--space-8));padding:var(--space-6);border:0;border-radius:var(--radius-tile);background:var(--surface);color:var(--text)}.sheet::backdrop{background:var(--scrim)}
@@ -72,4 +72,23 @@ input[aria-invalid]{border-color:var(--danger)}::placeholder{color:var(--text-mu
 .tabs>*{display:grid;justify-items:center;align-content:center;gap:var(--space-1);min-height:56px;padding:0;border:0;background:none;color:var(--text-muted);font:var(--text-caption);font-weight:600;text-decoration:none;cursor:pointer}
 .tabs [aria-current]{color:var(--text)}.tabs [aria-current] svg{stroke-width:2.75}.tabs button{color:var(--text)}
 .tabs i{display:grid;place-items:center;width:52px;height:32px;margin-block:calc(var(--space-1)*-1);border-radius:var(--radius-pill);background:var(--action);color:var(--on-action)}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Motion: only opacity, transform and the scrim. Arrives slow, leaves faster by the same path. */
+main>.band>:not(.bar,.boards,.actionbar),.band.bar>:not(.actionbar),.band>.bar,.boards .tile,main>.wrap>*{animation:arrive var(--dur-slow) var(--ease) backwards;animation-delay:calc(var(--dur-fast)*.4*var(--i,0))}
+.boards .tile:nth-child(2){--i:1}.boards .tile:nth-child(3){--i:2}.board+.board .tile{--i:2}.board+.board .tile:nth-child(2){--i:3}.board+.board .tile:nth-child(3){--i:4}
+main>.wrap>*{--i:3}main>.wrap>:first-child{--i:2}
+main{--dx:0;--dy:var(--space-4)}main[data-go=in]{--dx:var(--space-8);--dy:0}main[data-go=out]{--dx:calc(var(--space-8)*-1);--dy:0}
+.fold[open] fieldset,.sheet .tile{--dx:0;--dy:var(--space-2);animation:arrive var(--dur-slow) var(--ease)}
+.sheet[open]{animation:sheet var(--dur-slow) var(--ease)}.sheet::backdrop{animation:fade var(--dur-slow) var(--ease)}
+.sheet.leaving{pointer-events:none;animation:sheet-out var(--dur-base) ease-in-out reverse forwards}.sheet.leaving::backdrop{animation:fade-out var(--dur-base) ease-in-out reverse forwards}
+.toast{animation:toast var(--dur-slow) var(--ease)}.toast.leaving{animation:toast-out var(--dur-base) ease-in-out reverse forwards}
+.badge.changed{animation:pop var(--dur-slow) var(--ease)}
+.btn:active:enabled,.tabs :active i{scale:.97}
+@keyframes arrive{from{opacity:0;transform:translate(var(--dx,0),var(--dy,0))}}
+@keyframes fade{from{opacity:0}}@keyframes fade-out{from{opacity:0}}
+@keyframes sheet{from{opacity:0;transform:translateY(var(--space-6)) scale(.97)}}@keyframes sheet-out{from{opacity:0;transform:translateY(var(--space-6)) scale(.97)}}
+@keyframes toast{from{opacity:0;transform:translateY(var(--space-6))}}@keyframes toast-out{from{opacity:0;transform:translateY(var(--space-6))}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}60%{opacity:1;transform:scale(1.08)}}
+@media(max-width:760px){@keyframes sheet{from{transform:translateY(100%)}}@keyframes sheet-out{from{transform:translateY(100%)}}
+.app>.tabs,.actionbar{animation:rise var(--dur-slow) var(--ease)}@keyframes rise{from{transform:translateY(100%)}}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after,*::backdrop{animation:none!important;transition:none!important}}

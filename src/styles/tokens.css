@@ -55,7 +55,11 @@
 --size-form:780px;
 --line-divider:1px;
 --line-control:1.5px;
---line-focus:3px;}
+--line-focus:3px;
+--dur-fast:120ms;
+--dur-base:240ms;
+--dur-slow:400ms;
+--ease:cubic-bezier(.2,.8,.2,1);}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root{--font-sans:Urbanist, Manrope, system-ui, sans-serif;
 --text-display:600 36px/40px var(--font-sans);--track-display:-0.02em;
