@@ -120,6 +120,26 @@ Steps of 4. If a gap is not in this table, pick the nearest one.
 | `line-focus` | 3px | Focus ring, 2 px away from the control. |
 <!-- space:end -->
 
+## Motion
+
+Motion says where something came from and where it went. It never makes a person wait: buttons work while a screen is still arriving.
+
+<!-- motion:start -->
+| Token | Value | Where |
+| --- | --- | --- |
+| `dur-fast` | 120ms | Colour of a button, the arrow of a fold, the step between tiles that arrive together. |
+| `dur-base` | 240ms | Leaving: a sheet or a toast goes away. |
+| `dur-slow` | 400ms | Arriving: a screen, a tile, a sheet, a toast. |
+| `ease` | cubic-bezier(.2,.8,.2,1) | Everything that arrives. Quick start, soft stop. Leaving takes the same path back at an even pace. |
+<!-- motion:end -->
+
+- **Screens:** an invoice comes from the right, the way back from the left, other places from below. Tiles arrive one after another.
+- **Sheet:** rises from the bottom on a phone, grows slightly in the centre on a wide screen. It leaves by the same path, faster.
+- **Toast:** rises in, sinks out.
+- **Badge:** pops only when the status changes in front of the person.
+- Only opacity and transform move. Sums never count up: a number is right from the first moment.
+- With reduced motion on, everything appears at once.
+
 ## Components
 
 | Need | Use | Not |
@@ -142,7 +162,7 @@ A pill, 48 px high. Its look says how important it is.
 - **Quiet:** text only. Small actions inside a tile or a row.
 - **Danger:** red text only. Deletes something, and an Undo always follows.
 
-States: hover, pressed (moves down 1 px), focus ring, disabled (45%). While it works, the label says what is happening: "Making PDF". Labels start with a verb: "Save payment", not "OK".
+States: hover, pressed (moves down 1 px and shrinks to 97%), focus ring, disabled (45%). While it works, the label says what is happening: "Making PDF". Labels start with a verb: "Save payment", not "OK".
 
 ### IconButton
 
@@ -186,7 +206,7 @@ A section that opens and closes. On a phone it starts closed and shows what is a
 
 ### Sheet
 
-A dialog. It rises from the bottom on a phone and stands in the centre on a wide screen. Cancel is on the left, the primary button on the right.
+A dialog. It rises from the bottom on a phone and stands in the centre on a wide screen. Escape and Cancel send it back the way it came. Cancel is on the left, the primary button on the right.
 
 ### Toast
 

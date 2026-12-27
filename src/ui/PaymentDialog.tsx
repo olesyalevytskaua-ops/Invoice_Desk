@@ -7,12 +7,11 @@ import { host } from '../lib/storage'
 import { COUNTRY, yearOf, yearReport } from '../lib/tax'
 import type { Invoice } from '../lib/types'
 import { putInvoice, toast, useStore } from '../store'
-import { Button, Field, NumberInput, Rows, TextField, Tile } from './kit'
+import { Button, Field, NumberInput, Rows, Sheet, TextField, Tile } from './kit'
 
 /** Records money that arrived: the day, the amount, and that day's exchange rate. */
 export function PaymentDialog({ inv, onClose }: { inv: Invoice; onClose: () => void }) {
   const { data } = useStore()
-  const ref = useRef<HTMLDialogElement>(null)
   const seller = sellerOf(inv, data)
   const ua = seller.country === 'UA'
   const { base } = COUNTRY[seller.country]
@@ -26,8 +25,6 @@ export function PaymentDialog({ inv, onClose }: { inv: Invoice; onClose: () => v
   // The hosted artifact may not contact other sites, so there the rate is typed in.
   const online = !host()?.use
   const run = useRef(0)
-
-  useEffect(() => { ref.current?.showModal(); document.getElementById('pay-title')?.focus() }, [])
 
   const find = async (d: string) => {
     const mine = ++run.current
@@ -51,8 +48,8 @@ export function PaymentDialog({ inv, onClose }: { inv: Invoice; onClose: () => v
   const row = all?.rows.find(r => r.inv.id === inv.id)
   const money = (n: number) => formatMoney(n, base)
 
-  return <dialog className="sheet" ref={ref} aria-labelledby="pay-title" onClose={onClose}>
-    <form onSubmit={e => { e.preventDefault(); if (!ready) return; putInvoice(next); toast(`${inv.number} is paid, ${money(row!.base)}`, () => putInvoice(inv)); ref.current?.close() }}>
+  return <Sheet titleId="pay-title" onClose={onClose}>{leave =>
+    <form onSubmit={e => { e.preventDefault(); if (!ready || !leave()) return; putInvoice(next); toast(`${inv.number} is paid, ${money(row!.base)}`, () => putInvoice(inv)) }}>
       <h2 id="pay-title" tabIndex={-1}>Payment for {inv.number}</h2>
       <div className="grid">
         <TextField label="Credited on" type="date" max={today()} value={day} onText={d => { setDay(d); if (!same) setRate(0); setGbpRate(0); void find(d) }} />
@@ -73,7 +70,7 @@ export function PaymentDialog({ inv, onClose }: { inv: Invoice; onClose: () => v
           [ua ? `Tax, ${row.payment.taxes.map(t => `${t.pct}%`).join(' + ')}` : 'Tax it adds, estimate', <span className="title">{money(row.tax)}</span>],
           ua && row.gbp !== null && ['Tax in pounds', formatMoney(Math.round(row.tax / (inv.currency === 'GBP' ? row.payment.rate : row.payment.gbpRate)), 'GBP')],
         ]} /></Tile> : <p className="muted">{day > today() ? 'The date is in the future.' : 'Fill in the rate to see your income and tax.'}</p>}</div>
-      <div className="acts end"><Button onClick={() => ref.current?.close()}>Cancel</Button><Button variant="primary" type="submit" disabled={!ready}>Save payment</Button></div>
-    </form>
-  </dialog>
+      <div className="acts end"><Button onClick={leave}>Cancel</Button><Button variant="primary" type="submit" disabled={!ready}>Save payment</Button></div>
+    </form>}
+  </Sheet>
 }
